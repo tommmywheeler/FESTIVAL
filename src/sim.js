@@ -45,19 +45,23 @@ const isStage=o=>BUILD[o.k]?.cat=='stage';
 const plotOf=(x,y)=>Math.floor(y/10)*3+Math.floor(x/10);
 // gates, lights and flags stand happily on top of a path
 const overPath=k=>kind(k).cat=='gate'||['festoon','lamp','flags','arch','totem','sign'].includes(k);
+// anything solid can be built straight on top of a path, and one kind of path over another: the old path goes
+const flatten=(k,o)=>kind(o.k).cat=='path'&&(kind(k).cat=='path'?o.k!=k:!overPath(k));
+const under=(k,x,y,r,skip)=>{const d=kd({k,r});return S.objs.filter(o=>o.id!==skip&&flatten(k,o)&&o.x>=x&&o.x<x+d.w&&o.y>=y&&o.y<y+d.d)};
+function clearUnder(o){let v=0;const l=under(o.k,o.x,o.y,o.r,o.id);for(const q of l)v+=sell(q.id);return{l,v}}
 function canPlace(k,x,y,skip,r){const d=kd({k,r});if(x<0||y<0||x+d.w>GRID||y+d.d>GRID)return 'Off the edge of the map';
  for(let i=0;i<d.w;i++)for(let j=0;j<d.d;j++)if(!S.plots[plotOf(x+i,y+j)])return 'You have not rented that land';
- for(const o of S.objs){if(o.id===skip)continue;const e=kd(o);if((d.cat=='path')!=(e.cat=='path')&&overPath(d.cat=='path'?o.k:k))continue;if(x<o.x+e.w&&x+d.w>o.x&&y<o.y+e.d&&y+d.d>o.y)return 'Something is already there'}
+ for(const o of S.objs){if(o.id===skip||flatten(k,o))continue;const e=kd(o);if((d.cat=='path')!=(e.cat=='path')&&overPath(d.cat=='path'?o.k:k))continue;if(x<o.x+e.w&&x+d.w>o.x&&y<o.y+e.d&&y+d.d>o.y)return 'Something is already there'}
  return ''}
 const pk=k=>S.perks?.[k]?1:0;const siteDisc=()=>(S.team.site?.85:1)*(pk('thrift')?.85:1);
 const costOf=k=>k[1]==':'?0:Math.round(BUILD[k].cost*siteDisc());
 function place(k,x,y,r){const e=canPlace(k,x,y,0,r);if(e)return e;const c=costOf(k);if(!canPay(c))return 'Not enough cash';
- if(c)spend(c,'Building');const o={id:S.nid++,k,x,y,yr:S.year,c};if(r)o.r=r&3;S.objs.push(o);return o}
+ if(c)spend(c,'Building');const o={id:S.nid++,k,x,y,yr:S.year,c};if(r)o.r=r&3;S.objs.push(o);place.under=clearUnder(o);return o}
 function sell(id){const i=S.objs.findIndex(o=>o.id==id),o=S.objs[i];if(!o)return 0;const v=o.k[1]==':'?0:Math.round((o.c||0)*(o.yr==S.year?.9:.45));
  S.objs.splice(i,1);S.cash+=v;if(v)S.ledger.push(['Sold equipment',v]);for(const s in S.slots)if(s.startsWith(id+'|'))delete S.slots[s];return v}
 function autoSpot(k,r){const d=kd({k,r});let best=null,bs=-1e9;
  for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){if(canPlace(k,x,y,0,r))continue;let s=-Math.hypot(x-14.5,y-14.5)*.25+((x*7+y*13)%5)*.05;
-  for(const o of S.objs){const e=kd(o),dx=Math.max(o.x-(x+d.w),x-(o.x+e.w),0),dy=Math.max(o.y-(y+d.d),y-(o.y+e.d),0),g=Math.max(dx,dy);
+  for(const o of S.objs){const e=kd(o),dx=Math.max(o.x-(x+d.w),x-(o.x+e.w),0),dy=Math.max(o.y-(y+d.d),y-(o.y+e.d),0),g=Math.max(dx,dy);if(flatten(k,o)&&x<o.x+e.w&&x+d.w>o.x&&y<o.y+e.d&&y+d.d>o.y)s-=60;
    if(e.cat=='stage'){const z=pit(o);if(x<z.x+z.w&&x+d.w>z.x&&y<z.y+z.d&&y+d.d>z.y)s-=14;if(d.cat=='stage')s+=Math.min(g,7)*1.8;if((d.cat=='camp'||d.cat=='vip')&&g<5)s-=3+(5-g)*2}
    if(d.cat=='stage'&&(e.cat=='camp'||e.cat=='vip')&&g<4)s-=8;
    if((d.cat=='food'&&e.cat=='loo')||(d.cat=='loo'&&e.cat=='food'))if(g<2)s-=5;

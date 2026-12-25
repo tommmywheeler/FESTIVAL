@@ -193,3 +193,7 @@ body,body *{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-
 input[type=range]{touch-action:pan-y}
 @media(min-width:761px) and (max-width:1100px){#info,.bld #info{bottom:62px}}
 #info{width:max-content}#info b{white-space:nowrap}@media(max-width:400px){#info b{white-space:normal}}
+
+.cat.clr{background:#7a2747}.cat.clr:hover:not(.on){background:#96325a}
+@media(max-width:760px){.cat.clr{order:-1}}
+@media(min-width:761px){.cat.clr{grid-column:1/-1;justify-content:center;height:30px}}

@@ -1,0 +1,383 @@
+// ===================== DATA =====================
+const TRIBES=[
+ {id:'kids',n:'Indie kids',c:'#ff3d68',m:160000,w:.92,trouble:.5,booze:.7,camp:.9,d:'Charity-shop jackets and strong opinions. They want new bands first.'},
+ {id:'rave',n:'Ravers',c:'#19c2d1',m:140000,w:.98,trouble:.75,booze:.6,camp:.9,d:'Here for bass and late nights. Shut early and they sulk.'},
+ {id:'metal',n:'Rockers',c:'#3b3654',m:90000,w:.95,trouble:.55,booze:1,camp:.95,d:'Look terrifying, say thank you to every steward. Thirsty.'},
+ {id:'folk',n:'Folkies',c:'#5d9e3a',m:80000,w:.95,trouble:.15,booze:.6,camp:.85,d:'Own tankards. Care about compost loos, real ale and the hedgerow.'},
+ {id:'fam',n:'Families',c:'#ff9d1c',m:140000,w:1.05,trouble:.08,booze:.25,camp:.7,d:'Want safe, clean and home by ten. They remember every bad toilet.'},
+ {id:'glam',n:'Glampers',c:'#9a63d8',m:80000,w:1.4,trouble:.2,booze:.7,camp:.6,d:'Will pay for comfort and will notice when it is missing.'}];
+const TI=Object.fromEntries(TRIBES.map((t,i)=>[t.id,i]));
+const GENRES={indie:{n:'Indie',c:'#ff3d68'},dance:{n:'Dance',c:'#12a9b8'},rock:{n:'Rock',c:'#3b3654'},folk:{n:'Folk',c:'#5d9e3a'},pop:{n:'Pop',c:'#f07f13'},hiphop:{n:'Hip-hop',c:'#2f62e0'},soul:{n:'Soul & jazz',c:'#9a63d8'}};
+//            kids rave metal folk fam glam
+const AFF={indie:[1,.3,.45,.5,.35,.45],dance:[.5,1,.2,.15,.25,.45],rock:[.6,.2,1,.3,.2,.2],folk:[.45,.1,.3,1,.55,.45],pop:[.4,.45,.1,.2,1,.6],hiphop:[.75,.85,.3,.15,.25,.3],soul:[.4,.35,.15,.6,.55,1]};
+
+const TRAITS={
+ none:{n:'Professional',d:'Turns up, plays, says thanks.'},
+ cult:{n:'Cult following',d:'Small name, obsessive fans. Worth far more to the right crowd than the fee suggests.'},
+ diva:{n:'High maintenance',d:'Hates a poor slot. More likely to cause a scene.'},
+ late:{n:'Always late',d:'May walk on after the set was meant to start.'},
+ pyro:{n:'Pyrotechnics',d:'A bigger show, with a bigger chance of singed eyebrows.'},
+ riser:{n:'One to watch',d:'Fame is climbing fast. Book now, brag later.'},
+ fading:{n:'Past the peak',d:'The name still sells, the voice does not always follow.'},
+ pleaser:{n:'Crowd-pleaser',d:'Wins over people who came for someone else.'},
+ tabloid:{n:'Tabloid magnet',d:'Free publicity, not all of it the good kind.'},
+ green:{n:'Green rider',d:'Folkies love them. Prefers sites that ban plastic.'},
+ local:{n:'Local hero',d:'Neighbours love them and complain less.'},
+ rain:{n:'Rain or shine',d:'Bad weather makes the set better.'}};
+// name, genre, fame, talent, trait, members, blurb
+const ACTS=[
+['The Damp Cagoules','folk',9,62,'rain',4,'Sea shanties, written forty miles from the sea.'],
+['Tuesday Bins','indie',11,55,'riser',4,'Four flatmates, one tambourine, no surnames.'],
+['DJ Postcode','dance',10,52,'none',1,'Plays a different village every weekend, by bus.'],
+['Cousin Elaine','indie',14,71,'cult',1,'Somebody\'s actual cousin. Writes devastating songs about car parks.'],
+['MC Allotment','hiphop',13,64,'green',1,'Bars about beans. Freestyles on any vegetable you throw.'],
+['Old Peg Hollis','folk',16,84,'cult',1,'Eighty-one, one fiddle, silences a field in four notes.'],
+['Gravel Choir','rock',15,60,'none',5,'Sound like a quarry falling down some stairs. Lovely people.'],
+['The Wedding DJs','pop',12,48,'pleaser',2,'You will not admire them. You will dance.'],
+['Brass Monkeys United','soul',14,70,'pleaser',8,'Eight-piece brass band who left the colliery and found funk.'],
+['Skeleton Rota','rock',18,66,'riser',3,'Three supermarket night-shift workers with very loud amps.'],
+['Pigeon Laureate','hiphop',19,73,'riser',1,'City poet. Rhymes about chips, love and the ring road.'],
+['Hologram Dad','dance',20,63,'none',1,'Performs in a dressing gown made of mirrors.'],
+['Little Fern','folk',17,68,'green',1,'Sings to moss. The moss seems to like it.'],
+['Sunday League','indie',22,58,'local',5,'Local lads. The drummer did your nan\'s guttering.'],
+['The Biscuit Tin Trio','soul',18,76,'none',3,'Kitchen-table jazz with a proper double bass.'],
+['Captain Fizz','pop',21,55,'pleaser',2,'Children\'s entertainer who accidentally wrote three bangers.'],
+['Nettle Soup','folk',24,72,'green',4,'Woodland harmonies and one very large drum.'],
+['Wet Cement','indie',26,70,'riser',4,'Everyone in town claims to have seen them first.'],
+['Ratio Queen','hiphop',27,67,'tabloid',1,'Argues online for a living, raps for revenge.'],
+['Doomscroller','rock',28,69,'none',4,'Metal for people with too many tabs open.'],
+['Basement Aunties','dance',29,81,'cult',3,'Three aunties, two decks, one legendary samosa rider.'],
+['Marigold Finch','soul',30,79,'riser',1,'A voice like warm toast. Will be enormous.'],
+['The Lost Umbrellas','indie',31,62,'none',5,'Jangly, melancholy, punctual.'],
+['Fjord Fiesta','dance',33,68,'none',2,'Scandinavian duo. Both called Lars.'],
+['Bandage','rock',34,64,'pyro',4,'Has set fire to one hat, two drum kits and a marquee.'],
+['Peaches Malone','pop',35,66,'tabloid',1,'Runner-up on a singing show, winner at everything since.'],
+['Hedge Fund','indie',36,59,'diva',4,'Posh boys pretending otherwise.'],
+['Grandmaster Kettle','hiphop',37,77,'pleaser',2,'Old-school. Brings an actual kettle.'],
+['Willow & the Wireless','folk',38,74,'none',5,'Folk songs through a wall of vintage radios.'],
+['Sir Reginald Bass','dance',39,72,'none',1,'Knighted by nobody. Plays organ-heavy house.'],
+['Trousers of Thunder','rock',41,75,'rain',4,'Lightning once struck their amp mid-solo. They kept going.'],
+['Moth Cathedral','indie',43,83,'cult',4,'Slow, huge, beautiful. Fans travel from other countries.'],
+['Coco Delacroix-Smith','soul',44,78,'none',1,'Smoky ballads. Born in Swindon.'],
+['Nine Quid Pint','rock',45,68,'pleaser',4,'Pub-rock anthems about pub prices.'],
+['Lemonade Riot','pop',46,64,'none',5,'Choreography so tight it squeaks.'],
+['Kilo Whisky','dance',47,74,'late',1,'Air-traffic samples and impossible drops. Never on time, ironically.'],
+['Big Soup','hiphop',48,71,'tabloid',1,'Larger than life and usually in the papers.'],
+['The Hollow Way','folk',50,82,'green',6,'Sold-out barns from Orkney to Penzance.'],
+['Vera Static','indie',52,80,'none',1,'Plays guitar like she is arguing with it.'],
+['Prosecco Teatime','soul',53,65,'pleaser',6,'Yacht-smooth covers and matching linen.'],
+['Hexham Hellfire','rock',54,79,'pyro',5,'Flames, corsets and a surprisingly good flautist.'],
+['Yes Chef','hiphop',55,76,'riser',3,'Kitchen-porter crew. Percussion is all pans.'],
+['Tilly Tomorrow','pop',57,69,'riser',1,'Half the country\'s ten-year-olds can do the dance.'],
+['Nana Thunder','dance',58,86,'cult',1,'Seventy-four. Plays drum and bass until the sun apologises.'],
+['The Reasonable Doubts','indie',60,72,'none',4,'Barristers by day until the album went gold.'],
+['Saint Marmalade','soul',62,84,'none',7,'A full gospel choir and the best shoes in music.'],
+['Lorenzo Valentine','pop',63,60,'diva',1,'Heart-throb. Needs his dressing room at exactly 21 degrees.'],
+['Oat Milk Mafia','hiphop',64,74,'none',4,'Four producers, one shared fringe.'],
+['Ghost Bakery','dance',66,79,'none',2,'Masked. Hands out fresh bread at the end of the set.'],
+['Wolves in Knitwear','folk',67,81,'pleaser',6,'Stadium folk. Everyone cries, everyone claps.'],
+['Dad\'s New Boat','indie',69,70,'fading',4,'One perfect album in the noughties and four others.'],
+['Crimson Tribunal','rock',71,78,'pyro',5,'Robes. Gongs. A twelve-minute song about tax.'],
+['Zadie Moon','soul',73,90,'none',1,'Records take five years. Every one is worth it.'],
+['BLOK 9','pop',74,73,'none',9,'Nine members, forty dancers, fans who queue for days.'],
+['Dr Kaboom','dance',76,75,'pyro',1,'Not a doctor. Confetti budget larger than most weddings.'],
+['Young Sovereign','hiphop',78,80,'tabloid',1,'Arrives by helicopter, leaves by lawsuit.'],
+['The Understudies','indie',80,82,'none',4,'Every chorus is already in your head.'],
+['Molly Harrowgate','folk',81,87,'green',1,'Number one with a song about a badger.'],
+['Rex Volcano','rock',83,64,'fading',1,'Sixty-nine years of leather. Farewell tour number six.'],
+['Juno Spark','pop',85,78,'diva',1,'Three planets are named after her. She named them.'],
+['Halogen Kings','dance',87,83,'none',2,'Lasers visible from the motorway.'],
+['Dame Velveteen','soul',89,93,'pleaser',1,'National treasure. The Sunday teatime slot of your dreams.'],
+['LORD BISCUIT','hiphop',91,84,'late',1,'The biggest name in the country, two hours behind schedule.'],
+['Saturn Returns','indie',93,88,'none',4,'Laser cellos and stadium-sized heartbreak.'],
+['OXBLOOD','rock',94,86,'pyro',4,'The last band your dad and your little brother agree on.'],
+['Ada Lune','pop',98,89,'none',1,'She sold out the moon. Tickets for the moon were £400.'],
+];
+const NG={a:['Velvet','Damp','Neon','Tiny','Reluctant','Electric','Second-hand','Midnight','Paper','Rusty','Glitter','Sleepy','Furious','Borrowed','Lunar','Soggy','Plastic','Golden','Feral','Polite'],b:['Badgers','Kettles','Weathermen','Lighthouse','Trolleys','Orchard','Parade','Satellites','Cardigans','Postmen','Gazebo','Pylons','Foxes','Librarians','Raincoats','Sandwich','Tractors','Choir','Escalator','Moths'],f:['Dot','Maeve','Otis','Bibi','Rafferty','Imani','Cleo','Jasper','Noor','Wilf','Saskia','Tobi','Nell','Kofi','Ottilie','Ravi'],l:['Lantern','Brackley','Sundial','Osei','Pepper','Marsh','Fontaine','Quill','Ferris','Okonjo','Teasel','Voltage','Larkin','Bloom','Harbour','Singh']};
+const BLURBS=['Recorded their first single in a bus shelter.','The internet found them last Thursday.','Rehearses in a disused carpet warehouse.','Sleeps in the van. Is happy in the van.','Your coolest friend will not stop going on about them.','Has a manager who is also their mum.','One viral clip and a borrowed drum kit.','Sounds better in a field than a studio.'];
+
+// ---------- buildable things ----------
+// cat, w,d, cost, upkeep(per festival), then capability fields. tier = licence tier needed
+const BUILD={
+ pallet:{n:'Pallet stage',cat:'stage',w:2,d:2,cost:350,up:40,cap:220,sound:42,pw:1,slots:3,tier:0,d2:'Six pallets, a tarp and a dream.'},
+ marquee:{n:'Marquee stage',cat:'stage',w:2,d:2,cost:2200,up:300,cap:700,sound:55,pw:2,slots:4,tier:1,dry:1,d2:'Keeps the rain off and the atmosphere in.'},
+ main:{n:'Main stage',cat:'stage',w:3,d:2,cost:9500,up:1400,cap:3200,sound:70,pw:5,slots:4,tier:1,d2:'A real stage with real lights.'},
+ dome:{n:'Dance dome',cat:'stage',w:3,d:3,cost:26000,up:4500,cap:4500,sound:80,pw:8,slots:4,tier:2,dry:1,genre:'dance',d2:'Weatherproof. Dance acts sound better in here.'},
+ arena:{n:'Arena stage',cat:'stage',w:4,d:3,cost:115000,up:24000,cap:17000,sound:84,pw:14,slots:4,tier:3,d2:'Screens, towers, a pit crew.'},
+ colossus:{n:'The Colossus',cat:'stage',w:5,d:4,cost:700000,up:160000,cap:65000,sound:95,pw:40,slots:4,tier:5,d2:'Visible from three counties.'},
+ compost:{n:'Compost loos',cat:'loo',w:1,d:1,cost:110,up:15,cap:130,q:45,tier:0,d2:'Sawdust included. Folkies approve.'},
+ portaloo:{n:'Portaloo row',cat:'loo',w:2,d:1,cost:750,up:140,cap:650,q:35,tier:0,d2:'You know exactly what these are like.'},
+ loos:{n:'Loo block',cat:'loo',w:2,d:2,cost:6800,up:1200,cap:4500,q:55,tier:2,d2:'Plumbed in. With a door that locks.'},
+ megaloo:{n:'Mega loos',cat:'loo',w:3,d:2,cost:42000,up:9000,cap:21000,q:55,tier:4,d2:'Engineering at its least glamorous and most vital.'},
+ posh:{n:'Posh loos',cat:'loo',w:1,d:1,cost:950,up:200,cap:180,q:97,tier:1,vip:1,d2:'Hand cream. Glampers will write about it.'},
+ tap:{n:'Water tap',cat:'water',w:1,d:1,cost:140,up:10,cap:350,tier:0,d2:'Free water, one slow tap.'},
+ water:{n:'Water station',cat:'water',w:1,d:1,cost:2300,up:300,cap:5000,tier:2,d2:'Twelve taps and a helpful volunteer.'},
+ tower:{n:'Water tower',cat:'water',w:2,d:2,cost:21000,up:3500,cap:32000,tier:4,d2:'For when a heatwave meets a crowd.'},
+ trestle:{n:'Trestle bar',cat:'bar',w:1,d:1,cost:180,up:30,cap:200,pw:0,tier:0,d2:'A table, a barrel, your mate Dan.'},
+ beertent:{n:'Beer tent',cat:'bar',w:2,d:2,cost:3000,up:500,cap:1600,pw:1,tier:1,d2:'Shade, hay bales and twenty taps.'},
+ longbar:{n:'Long bar',cat:'bar',w:3,d:1,cost:18000,up:3500,cap:9000,pw:2,tier:3,d2:'Shorter queues, bigger rounds.'},
+ barville:{n:'Bar village',cat:'bar',w:3,d:3,cost:95000,up:20000,cap:40000,pw:6,tier:5,d2:'A small town that only sells drinks.'},
+ camp:{n:'Camping field',cat:'camp',w:2,d:2,cost:90,up:20,cap:130,tier:0,d2:'Flat-ish. Mostly.'},
+ bigcamp:{n:'Large campsite',cat:'camp',w:3,d:3,cost:1500,up:400,cap:1300,tier:2,d2:'Marked lanes and a lost-tent desk.'},
+ megacamp:{n:'Camp city',cat:'camp',w:4,d:4,cost:24000,up:7000,cap:14000,tier:4,d2:'Has districts. Has politics.'},
+ bell:{n:'Bell tents',cat:'vip',w:2,d:2,cost:2400,up:350,cap:40,tier:1,d2:'Real beds. Needed to sell VIP tickets.'},
+ glampsite:{n:'Glampsite',cat:'vip',w:3,d:3,cost:42000,up:7500,cap:900,tier:3,d2:'Yurts, a spa and very nice towels.'},
+ showers:{n:'Showers',cat:'shower',w:2,d:1,cost:1900,up:300,cap:1500,tier:1,d2:'Warm on a good day.'},
+ merch:{n:'Merch tent',cat:'shop',w:1,d:1,cost:160,up:20,cap:260,tier:0,d2:'Sells your festival T-shirt. Watch people put it on.'},
+ bigmerch:{n:'Merch store',cat:'shop',w:2,d:1,cost:4200,up:600,cap:7000,tier:2,d2:'T-shirts, hoodies and a very dubious hat.'},
+ mound:{n:'Grassy mound',cat:'decor',w:2,d:2,cost:380,up:5,beauty:5,tier:0,d2:'A little hill to look at and lean on.'},
+ aid:{n:'First-aid tent',cat:'med',w:1,d:1,cost:280,up:60,cap:900,tier:0,d2:'Plasters, sun cream, calm voices.'},
+ medical:{n:'Medical centre',cat:'med',w:2,d:2,cost:19000,up:4000,cap:25000,tier:3,d2:'Doctors, beds, a proper response team.'},
+ welfare:{n:'Welfare tent',cat:'welfare',w:1,d:1,cost:600,up:100,cap:3000,tier:1,d2:'Tea, blankets and someone to talk to. Fewer bad nights.'},
+ gen:{n:'Generator',cat:'power',w:1,d:1,cost:380,up:60,cap:4,tier:0,d2:'Loud. Essential.'},
+ biggen:{n:'Power unit',cat:'power',w:2,d:1,cost:4800,up:900,cap:20,tier:2,d2:'Runs a main stage and change.'},
+ solar:{n:'Solar & battery farm',cat:'power',w:3,d:2,cost:60000,up:2500,cap:85,tier:4,green:1,d2:'Silent and green. The folkies will write a song.'},
+ bins:{n:'Bins',cat:'bin',w:1,d:1,cost:45,up:6,cap:250,tier:0,d2:'People do use them if they can find them.'},
+ recycle:{n:'Recycling hub',cat:'bin',w:2,d:1,cost:2600,up:350,cap:8000,tier:2,green:1,d2:'Sorted by cheerful volunteers.'},
+ fieldgate:{n:'Field gate',cat:'gate',w:1,d:1,cost:80,up:10,cap:420,tier:0,d2:'One gate, one trestle table, one clipboard.'},
+ gatehouse:{n:'Gatehouse',cat:'gate',w:2,d:1,cost:3200,up:500,cap:6500,tier:1,d2:'Lanes, scanners, wristbands.'},
+ grandgate:{n:'Grand entrance',cat:'gate',w:3,d:1,cost:38000,up:7000,cap:48000,tier:4,d2:'An arrival people photograph.'},
+ track:{n:'Trackway',cat:'path',w:1,d:1,cost:18,up:2,tier:0,d2:'Tough boards. Stops the site turning to soup when it rains.'},
+ gravel:{n:'Footpath',cat:'path',w:1,d:1,cost:12,up:1,tier:0,d2:'People walk faster on paths and trample less grass.'},
+ festoon:{n:'Festoon lights',cat:'decor',w:1,d:1,cost:60,up:5,beauty:3,tier:0,d2:'Everything looks better under these.'},
+ flags:{n:'Flags',cat:'decor',w:1,d:1,cost:35,up:3,beauty:2,tier:0,d2:'Tall, bright, good for finding friends.'},
+ tree:{n:'Tree',cat:'decor',w:1,d:1,cost:50,up:0,beauty:2,tier:0,d2:'Shade, birds, somewhere to lean.'},
+ bales:{n:'Hay bales',cat:'decor',w:1,d:1,cost:25,up:3,beauty:1,tier:0,d2:'Seating, in the loosest sense.'},
+ campfire:{n:'Campfire',cat:'decor',w:1,d:1,cost:120,up:20,beauty:4,tier:0,d2:'One person will bring a guitar.'},
+ flowers:{n:'Flower bed',cat:'decor',w:1,d:1,cost:40,up:4,beauty:2,tier:0,d2:'Bright rows. Families stop for photos.'},
+ bench:{n:'Bench',cat:'decor',w:1,d:1,cost:30,up:2,beauty:1,tier:0,d2:'Tired legs will thank you.'},
+ picnic:{n:'Picnic table',cat:'decor',w:1,d:1,cost:55,up:4,beauty:2,tier:0,d2:'Put a few near the food.'},
+ lamp:{n:'Lamp post',cat:'decor',w:1,d:1,cost:45,up:4,beauty:2,tier:0,d2:'Lights the way back to the tent.'},
+ hedge:{n:'Hedge',cat:'decor',w:1,d:1,cost:20,up:1,beauty:1,tier:0,d2:'Drag to draw a line of it.'},
+ totem:{n:'Totem',cat:'decor',w:1,d:1,cost:260,up:15,beauty:5,tier:0,d2:'Meet you at the totem.'},
+ arch:{n:'Balloon arch',cat:'decor',w:2,d:1,cost:180,up:30,beauty:5,tier:0,d2:'A cheerful way in.'},
+ fountain:{n:'Fountain',cat:'decor',w:2,d:2,cost:2800,up:120,beauty:12,tier:2,d2:'Someone will bathe in it.'},
+ sign:{n:'Giant letters',cat:'decor',w:2,d:1,cost:1400,up:80,beauty:9,tier:1,d2:'Every photo of your festival, forever.'},
+ pond:{n:'Lily pond',cat:'decor',w:2,d:2,cost:900,up:30,beauty:8,tier:1,d2:'Someone will fall in. Everyone will cheer.'}};
+const CATS=[['stage','Stages'],['loo','Loos'],['camp','Camping'],['bar','Bars'],['water','Water'],['safe','Safety'],['kit','Power & bins'],['decor','Looks']];
+const CATMAP={stage:'stage',loo:'loo',shower:'loo',camp:'camp',vip:'camp',bar:'bar',water:'water',med:'safe',welfare:'safe',gate:'safe',power:'kit',bin:'kit',path:'kit',shop:'bar',decor:'decor'};
+
+// id,name,food,w,d,serves,quality,price,pays,likes,tier,colour,blurb
+const TRADERS=[
+['chip','Chip Off The Block','Chips',1,1,300,55,1,60,[2,2,2,1,2,0],0,'#ffc21a','Chips. In a cone. Nothing further.'],
+['burger','Patty Smith\'s','Burgers',1,1,320,62,2,90,[2,2,3,1,2,1],0,'#e8432e','Named by a man very proud of the pun.'],
+['curry','Dhal Boys','Curry & rice',1,1,280,80,1,80,[3,2,2,3,1,2],0,'#f07f13','Vegan, cheap, brilliant. The queue knows.'],
+['ice','Mr Drippy','Ice cream',1,1,260,58,2,85,[1,1,1,1,3,1],0,'#8fdcf0','Chimes slightly out of tune.'],
+['tea','The Tea Lady','Tea & cake',1,1,260,77,1,60,[1,0,1,3,3,2],0,'#f7a8b8','Runs the site morale single-handed.'],
+['pie','Pie Society','Pies & mash',1,1,300,72,2,95,[1,1,3,3,2,1],0,'#8a5a2b','Members of the society: everyone.'],
+['toast','Cheesus','Cheese toasties',1,1,320,74,2,100,[3,2,2,2,2,2],0,'#ffb01f','The three-cheese is a religious matter.'],
+['noodle','Noods','Noodles',1,1,350,70,2,120,[3,3,1,1,1,2],1,'#d6305a','Open until the last raver leaves.'],
+['pizza','Flat Earth Pizza','Wood-fired pizza',2,1,900,84,2,320,[2,2,2,2,3,3],1,'#c33a22','Oven is built into a horsebox.'],
+['jerk','Smoke Signals','Jerk & barbecue',2,1,900,86,2,330,[3,3,3,1,1,2],1,'#3b3654','You can smell it from the car park.'],
+['oyster','Shuck It','Oysters & fizz',1,1,250,90,3,260,[0,0,0,1,0,3],1,'#0e7f86','A risk in a heatwave. Glampers insist.'],
+['donut','Hole Foods','Doughnuts',1,1,500,68,2,170,[2,3,2,1,3,1],1,'#ff7fb0','Six for a fiver. Nobody buys one.'],
+['halloumi','Squeaky Clean','Halloumi fries',1,1,600,75,3,230,[3,2,1,2,2,3],1,'#f6efe0','Pomegranate on everything.'],
+['coffee','Grounds For Divorce','Coffee',1,1,800,82,2,240,[3,2,2,2,2,3],1,'#5b3a24','Saves lives between eight and eleven.'],
+['kebab','The Doner Party','Kebabs',2,1,2600,60,1,700,[2,3,3,0,1,0],2,'#b5371f','At one in the morning it is the best meal on earth.'],
+['vegan','Peas Treaty','Vegan kitchen',2,1,2400,83,2,760,[3,2,1,3,2,2],2,'#5d9e3a','Converts at least three rockers a year.'],
+['crepe','Crepe Expectations','Crepes',2,1,2200,74,2,720,[2,1,1,2,3,2],2,'#2f62e0','Long novel, short queue.'],
+['tapas','Little Plates, Big Prices','Tapas',2,1,2000,88,3,1100,[1,1,0,1,1,3],2,'#a62b4a','Four olives. Extraordinary olives.'],
+['market','Street Food Market','Mixed stalls',2,2,9000,80,2,4200,[3,3,2,2,3,2],3,'#ff9d1c','Twelve cuisines under one roof.'],
+['bbqpit','Pitmaster General','Barbecue pit',2,2,8000,85,2,4000,[2,3,3,1,2,2],3,'#4a2b20','Has been cooking since Tuesday.'],
+['farm','The Farm Table','Seated dining',2,2,5000,95,3,5200,[1,0,0,2,1,3],3,'#7b9e3a','Linen, candles, a chef off the telly.'],
+['hall','The Great Food Hall','Food hall',3,2,38000,82,2,26000,[3,3,2,2,3,3],4,'#e8432e','Thirty kitchens. Bring a map.'],
+['night','Night Kitchen','Late-night food',2,2,24000,76,2,15000,[3,3,3,1,0,1],4,'#1d1a3a','Opens when the headliner ends.'],
+['picnic','Picnic Republic','Family food court',3,2,34000,80,2,22000,[2,1,1,3,3,2],4,'#ff7fb0','High chairs and proper vegetables.']
+].map(a=>({id:a[0],n:a[1],food:a[2],w:a[3],d:a[4],cap:a[5],q:a[6],price:a[7],pays:a[8],likes:a[9],tier:a[10],col:a[11],blurb:a[12]}));
+
+// id,name,type,sprite,w,d,fee,cap,fun,likes,tier,colour,blurb
+const ATTR=[
+['face','Face painting','ent','booth',1,1,60,120,45,[1,1,0,1,3,1],0,'#ff7fb0','Everyone is a tiger by noon.'],
+['story','Storyteller\'s yurt','ent','yurt',1,1,80,130,60,[1,0,0,3,3,1],0,'#8a5a2b','No phones. Even the teenagers listen.'],
+['bale','Hay bale maze','ent','maze',2,2,110,180,42,[2,1,1,1,3,0],0,'#e0b84a','Two people are still in last year\'s.'],
+['wrestle','Village wrestling','ent','ring',2,2,220,350,66,[3,2,3,1,2,0],0,'#e8432e','The vicar versus The Plumber. Best of three.'],
+['silent','Silent disco','ent','dome',2,2,350,400,72,[3,3,1,1,2,2],1,'#12a9b8','Keeps the neighbours happy after curfew.'],
+['yoga','Sunrise yoga','ent','mats',2,2,180,250,58,[1,2,0,3,1,3],1,'#7fd1ae','Attended by two kinds of people: up early, not yet in bed.'],
+['comedy','Comedy tent','ent','tent',2,2,900,700,74,[3,2,2,2,1,3],1,'#ffc21a','Front row at your own risk.'],
+['slide','Helter-skelter','ent','slide',1,1,600,600,64,[2,2,1,1,3,2],1,'#e8432e','Built 1954. Still squeaks.'],
+['ceilidh','Ceilidh barn','ent','barn',2,2,700,600,76,[2,1,1,3,3,2],1,'#5d9e3a','Strangers hold hands. Ankles suffer.'],
+['sauna','Wood-fired sauna','ent','sauna',2,1,1500,300,78,[1,2,1,3,0,3],1,'#8a5a2b','Hot, then pond, then born again.'],
+['circus','Midnight circus','ent','bigtop',3,3,7500,3500,84,[3,3,2,2,3,3],2,'#d6305a','Trapeze over an audience of open mouths.'],
+['wheel','Big wheel','ent','wheel',3,1,6500,3000,80,[3,3,1,2,3,3],2,'#2f62e0','You can see the whole thing you made from up there.'],
+['cinema','Open-air cinema','ent','cinema',3,2,4200,3000,68,[3,1,2,2,3,3],2,'#1d1a3a','Cult films until two, cartoons at nine.'],
+['dodgem','Rock and roll dodgems','ent','dodgem',3,2,9000,3500,79,[3,3,3,0,3,1],2,'#e8432e','The soundtrack is louder than the main stage.'],
+['theatre','Woodland theatre','ent','barn',3,2,11000,4000,72,[2,0,1,3,2,3],3,'#3f7a35','A play, a forest, a surprise horse.'],
+['coaster','Little dipper coaster','ent','coaster',4,2,38000,12000,86,[3,3,3,0,3,2],3,'#ff9d1c','A travelling rollercoaster. Assembled by confident people.'],
+['nightcity','After-dark district','ent','city',4,3,160000,30000,92,[3,3,3,1,0,2],4,'#ff3d68','A neon town that only exists from midnight to dawn.'],
+['kidsland','Kids\' kingdom','ent','castle',4,3,120000,25000,90,[1,0,0,2,3,2],4,'#ffc21a','Castles, pirates, a queue for the swings.'],
+['balloon','Balloon rides','ent','balloon',2,2,45000,6000,88,[2,2,1,3,3,3],4,'#f07f13','Over the site at sunset, weather permitting.'],
+['hare','The Wicker Hare','art','hare',1,1,150,300,55,[1,1,1,3,2,1],0,'#b98a45','Four metres of willow. Looks at you.'],
+['gnomes','Gnome Parliament','art','gnomes',1,1,120,250,48,[2,1,1,2,3,1],0,'#e8432e','Two hundred gnomes. They are debating.'],
+['mirror','Hall of Bad Mirrors','art','mirror',1,1,400,500,60,[3,3,1,1,3,2],1,'#8fdcf0','You, but shorter, and somehow sadder.'],
+['robot','Scrap Robot','art','robot',1,1,900,900,68,[3,3,3,1,3,1],1,'#8d99a6','Waves on the hour. Occasionally salutes.'],
+['trolley','Trolley Whale','art','whale',2,1,3200,2500,74,[3,2,2,3,3,2],2,'#2f7fb8','Ninety-one lost supermarket trolleys, found.'],
+['tunnel','Tunnel of Light','art','tunnel',3,1,5500,4000,82,[3,3,1,2,3,3],2,'#9a63d8','Half a million bulbs and one extension lead.'],
+['moon','The Second Moon','art','moon',2,2,14000,9000,88,[3,3,2,3,3,3],3,'#e9edf2','It floats. Nobody has asked how.'],
+['dragon','Fire Dragon','art','dragon',2,2,24000,11000,90,[3,3,3,2,2,2],3,'#c33a22','Breathes real flames to the beat.'],
+['ship','The Upside-Down Ship','art','ship',3,2,85000,30000,93,[3,2,3,3,3,3],4,'#8a5a2b','A full-size galleon, balanced on its mast.'],
+['tree','The Singing Tree','art','bigtree',3,3,190000,60000,96,[3,3,2,3,3,3],5,'#3f7a35','Thirty metres tall. Sings back when the crowd sings.']
+].map(a=>({id:a[0],n:a[1],type:a[2],sp:a[3],w:a[4],d:a[5],fee:a[6],cap:a[7],fun:a[8],likes:a[9],tier:a[10],col:a[11],blurb:a[12]}));
+
+const LIC=[
+ {n:'Private party',cap:150,fee:0,rep:0,trust:0,days:1,head:1.2},
+ {n:'Small event',cap:500,fee:700,rep:32,yrs:1,trust:30,days:2,head:6},
+ {n:'Local festival',cap:1500,fee:3800,rep:44,yrs:2,trust:35,days:3,head:13},
+ {n:'Regional festival',cap:5000,fee:18000,rep:55,yrs:2,trust:40,days:3,head:24},
+ {n:'National festival',cap:15000,fee:80000,rep:65,yrs:2,trust:45,days:3,head:40},
+ {n:'Major festival',cap:40000,fee:300000,rep:75,yrs:3,trust:50,days:3,head:60},
+ {n:'Legendary gathering',cap:100000,fee:1200000,rep:85,yrs:3,trust:55,days:3,head:80}];
+
+// people who wander the site and make it feel alive. Pay a fee, or give them free tickets instead
+// likes: indie, ravers, rockers, folkies, families, glampers. go: people follow them about
+const ROAM=[
+ {id:'juggler',n:'Juggler',fee:35,tix:2,likes:[1,1,1,2,3,1],tier:0,d:'Five balls, no fear.'},
+ {id:'bubbles',n:'Bubble artist',fee:40,tix:3,likes:[2,3,0,2,3,2],tier:0,d:'Children chase, ravers stare.'},
+ {id:'morris',n:'Morris dancers',fee:45,tix:4,likes:[1,0,1,3,2,1],tier:0,d:'Bells, hankies, ale.'},
+ {id:'uni',n:'Unicyclist',fee:50,tix:2,likes:[2,1,2,2,3,1],tier:0,d:'Has never needed brakes.'},
+ {id:'stilts',n:'Stilt walkers',fee:70,tix:4,likes:[2,2,1,2,3,2],tier:0,d:'Easy to spot. Hard to hug.'},
+ {id:'brass',n:'Brass band',fee:120,tix:8,likes:[3,2,2,3,3,2],tier:0,go:1,d:'People fall in and march behind.'},
+ {id:'magic',n:'Magician',fee:80,tix:3,likes:[2,1,1,2,3,3],tier:1,d:'Was that your card?'},
+ {id:'statue',n:'Living statue',fee:70,tix:2,likes:[1,1,1,2,2,3],tier:1,d:'Do not blink.'},
+ {id:'samba',n:'Samba drummers',fee:160,tix:9,likes:[3,3,1,2,3,2],tier:1,go:1,d:'You will hear them first.'},
+ {id:'fire',n:'Fire dancers',fee:190,tix:6,likes:[3,3,3,2,1,2],tier:2,night:1,d:'At their best after dark.'},
+ {id:'puppet',n:'Giant puppet',fee:260,tix:8,likes:[3,2,2,3,3,2],tier:2,go:1,d:'Taller than the bar.'},
+ {id:'robots',n:'Disco robots',fee:280,tix:6,likes:[2,3,1,0,3,2],tier:3,d:'Programmed to party.'}];
+const roamById=Object.fromEntries(ROAM.map(r=>[r.id,r]));
+const PLOTS=[
+ {n:'Badger Corner',t:'wood',rent:260,buy:2600,d:'Quiet and pretty. Folkies adore it.'},
+ {n:'Top Field',t:'hill',rent:700,buy:7000,d:'High ground. Stages here sound better.'},
+ {n:'The Hollow',t:'quarry',rent:1500,buy:16000,d:'Sunken land that swallows noise. Neighbours never hear a thing.'},
+ {n:'Low Meadow',t:'river',rent:500,buy:5200,d:'Cheap and flat, but muddy after rain.'},
+ {n:'Home Field',t:'meadow',rent:120,buy:1400,d:'Where it all starts.'},
+ {n:'Long Meadow',t:'meadow',rent:380,buy:4000,d:'Flat, dry and roomy.'},
+ {n:'Barley Field',t:'crop',rent:900,buy:9500,d:'Roomy, but muddy when wet.'},
+ {n:'Manor Lawn',t:'lawn',rent:2600,buy:30000,d:'Immaculate grass. Glampers feel at home.'},
+ {n:'Village Edge',t:'village',rent:240,buy:2400,d:'Cheap, because every noise reaches the vicar.'}];
+
+// opinions: kids rave metal folk fam glam  (-3..3)
+const POL={
+ days:{n:'Length',g:'The weekend',o:[['1','One day','Cheap to run, easy to police.',[0,0,0,0,0,0]],['2','Two days','Needs camping.',[0,0,0,0,0,0]],['3','Three days','The full weekend. Needs a Local festival licence.',[1,1,1,1,0,0]]]},
+ curfew:{n:'Music stops at',g:'The weekend',o:[['23','11pm','Neighbours sleep. Ravers do not forgive.',[-1,-3,-1,1,2,1]],['1','1am','A fair compromise.',[1,0,1,0,0,1]],['3','3am','Loud. The parish council will write.',[2,3,1,-1,-2,0]]]},
+ age:{n:'Who can come',g:'The weekend',o:[['all','All ages','Families welcome.',[0,0,0,1,2,0]],['16','16 and over','Fewer lost children.',[1,1,1,0,-3,1]],['18','18 and over','Simpler bar, no families.',[-1,2,1,0,-3,1]]]},
+ alcohol:{n:'Alcohol',g:'Drink',o:[['none','Dry festival','No bar takings and very little trouble.',[-2,-2,-3,-2,2,-2]],['beer','Beer and cider','Sociable, manageable.',[0,0,1,2,1,-1]],['full','Full bar','Best takings, most trouble.',[1,2,1,0,-1,2]]]},
+ byo:{n:'Bringing your own drink',g:'Drink',o:[['no','Not allowed','Everyone drinks at your bar.',[-1,-1,-1,-1,0,0]],['camp','Campsite only','A popular middle ground.',[1,1,1,1,0,0]],['yes','Allowed anywhere','Loved. Halves your bar takings.',[2,2,2,2,0,0]]]},
+ bar:{n:'Bar prices',g:'Drink',o:[['cheap','Cheap','Small profit, cheerful crowd, more drunks.',[2,2,3,1,0,0]],['fair','Fair','Nobody mentions it.',[0,0,0,0,0,0]],['steep','Steep','Good profit. Everybody mentions it.',[-2,-2,-2,-2,-1,-1]]]},
+ search:{n:'Gate searches',g:'Safety',o:[['none','Just wave them in','No queue, no idea what is in the bags.',[1,1,1,1,-2,-1]],['spot','Spot checks','One bag in ten.',[0,0,0,0,0,0]],['full','Every bag','Safer. The gate queue will be slow.',[-1,-1,-1,-1,1,1]],['air','Airport style','Very safe, very slow, no fun.',[-2,-3,-2,-3,0,-1]]]},
+ drugs:{n:'Drugs policy',g:'Safety',o:[['zero','Zero tolerance','Sniffer dogs and ejections. The council approves.',[-1,-2,0,-1,2,1]],['care','Amnesty bins and welfare','No questions, more people get help.',[1,2,1,1,0,0]]]},
+ water:{n:'Drinking water',g:'Site',o:[['free','Free refills','People stay well.',[1,1,1,2,2,1]],['sell','Sell bottles only','Extra cash. Dangerous in a heatwave.',[-2,-3,-2,-3,-3,-2]]]},
+ plastic:{n:'Single-use plastic',g:'Site',o:[['ok','Allowed','Easy for traders, messy for you.',[-1,0,0,-2,0,-1]],['ban','Banned','Less litter. Costs a little per head.',[1,0,0,3,1,1]]]},
+ pitch:{n:'Trader pitch fees',g:'Site',o:[['low','Low','Traders keep food cheap and come back.',[1,1,1,1,1,0]],['std','Standard','The going rate.',[0,0,0,0,0,0]],['high','High','More for you, dearer burgers for everyone.',[-1,-1,-1,-1,-2,0]]]},
+ dogs:{n:'Dogs',g:'Site',o:[['no','No dogs','Sensible.',[0,0,0,-1,0,0]],['yes','Dogs welcome','Morale up. Mess also up.',[1,0,0,2,0,1]]]}};
+
+const CREW={
+ guard:{n:'Security',per:80,pay:95,d:'Fights, fences and calm heads.'},
+ medic:{n:'Medics',per:260,pay:120,d:'Heatstroke, blisters, worse.'},
+ clean:{n:'Cleaners',per:120,pay:60,d:'Loos stay usable, litter gets picked.'},
+ steward:{n:'Stewards',per:100,pay:50,d:'Shorter gate queues, fewer lost people.'},
+ tech:{n:'Stage crew',per:0,pay:110,d:'Better sound, fewer power cuts, acts on time.'}};
+const TEAM=[
+ {id:'booker',n:'Talent booker',p:'Bev Tangent',d:'Fees 10% lower and offers accepted more often.'},
+ {id:'promo',n:'Promoter',p:'Marcus Loudly',d:'Marketing reaches 30% more people.'},
+ {id:'site',n:'Site manager',p:'Gwen Spanner',d:'Building and upkeep cost 15% less.'},
+ {id:'safety',n:'Safety officer',p:'Clive Hazard',d:'A quarter fewer incidents, and the council relaxes.'},
+ {id:'liaison',n:'Village liaison',p:'Joan Parish',d:'Council and neighbour trust rises every month.'}];
+const TEAMPAY=[35,90,260,700,1800,4200,9000];
+
+const MKT=[
+ {id:'word',n:'Tell everyone you know',cost:0,r:[14,12,10,12,12,6],h:2,tier:0,d:'Free. Works about as well as you would think.'},
+ {id:'flyer',n:'Flyers in the pub',cost:60,r:[25,20,25,25,12,8],h:3,tier:0,d:'The landlord owes you a favour.'},
+ {id:'poster',n:'Posters round town',cost:260,r:[90,70,60,80,80,40],h:5,tier:0,d:'Pasted up at night, legally-ish.'},
+ {id:'radio',n:'Local radio',cost:1000,r:[180,150,200,320,480,180],h:7,tier:1,d:'Between the traffic and the lost dogs.'},
+ {id:'social',n:'Social media ads',cost:2600,r:[1300,1300,500,350,500,500],h:9,tier:1,d:'Finds the young. Annoys the rest.'},
+ {id:'press',n:'Music press',cost:6500,r:[3600,1800,3600,1900,300,900],h:11,tier:2,d:'Four pages and one very moody photo.'},
+ {id:'mums',n:'Parenting sites',cost:6000,r:[200,100,200,1800,7600,2600],h:8,tier:2,d:'Where the family weekend is really decided.'},
+ {id:'influ',n:'Influencers',cost:19000,r:[11000,12000,1500,2500,4500,11000],h:15,tier:3,d:'They arrive at sunset and leave at sunset plus ten.'},
+ {id:'bill',n:'National billboards',cost:65000,r:[24000,22000,17000,15000,25000,19000],h:16,tier:4,d:'Every station platform in the land.'},
+ {id:'tv',n:'TV advert',cost:260000,r:[70000,62000,45000,45000,90000,55000],h:24,tier:5,d:'Thirty seconds. Slow-motion glitter.'}];
+
+MKT.forEach((m,i)=>{if(i>2)m.r=m.r.map(v=>Math.round(v*.5))});
+const SPONS=[
+ ['Fizzwick Lager','beer',1.2,[0,1,2,-1,-1,-1],'Wants its name on the bar.'],
+ ['Bank of Beige','bank',1.7,[-2,-2,-2,-3,0,1],'Would like you to be 20% less interesting.'],
+ ['Hoverly Phones','phone',1.3,[0,1,0,-1,0,1],'Offers a charging tent and a lot of logos.'],
+ ['Oatley & Sons Porridge','food',.8,[1,0,0,2,2,1],'Free porridge at dawn.'],
+ ['Zapp! Energy','drink',1.4,[1,2,1,-2,-3,-1],'Ten thousand free cans. Nobody will sleep.'],
+ ['Greenleaf Tents','camp',.7,[1,1,1,2,1,1],'Nice people. Small cheque.'],
+ ['Petrolux Motors','oil',2.3,[-3,-2,-1,-3,-1,-1],'A very large cheque and a very large protest.'],
+ ['Bubbles & Browne','fizz',1,[-1,0,-1,-1,0,3],'Champagne terrace, please.'],
+ ['Snoozy Mattress Co','bed',.9,[0,0,0,0,1,2],'Wants to photograph people asleep, with permission.'],
+ ['Crispington\'s Crisps','snack',1,[1,1,1,0,1,0],'Nobody has ever minded crisps.'],
+ ['Betsafe-ish','bet',2,[-2,-1,0,-3,-3,-2],'A betting firm. Pays well for a reason.'],
+ ['The Ukulele Warehouse','music',.6,[1,-1,-1,2,2,0],'Gives away four hundred ukuleles. Four hundred.']];
+
+const RIVALS=[['Mudstock',98000,74],['Gladewater',72000,82],['Leeds-ish Fest',58000,63],['Isle of Wye',44000,70],['Bestivaldi',26000,77],['Greenman\'s Cousin',16000,85],['Boomtowner',12000,68],['Fernfest',5200,72],['Barn on the Farm Next Door',1800,66],['Kev\'s Birthday',260,51]];
+
+const MILES=[
+ ['first','Doors open','Run your first festival',s=>s.hist.length>=1,600],
+ ['sell','Sold out','Sell every ticket your licence allows',s=>s.hist.some(h=>h.sold>=h.cap*.995),500],
+ ['happy','Good vibes','Score 70 or more for crowd happiness',s=>s.hist.some(h=>h.sat>=70),800],
+ ['five','Five hundred strong','Welcome 500 people',s=>s.hist.some(h=>h.sold>=490),1000],
+ ['lay','Town planner','Score 75 or more for your site layout',s=>s.hist.some(h=>h.lay>=75),900],
+ ['plan','Master plan','Score 88 or more for your site layout',s=>s.hist.some(h=>h.lay>=88),5000],
+ ['art','Patron of the arts','Have three artworks on site at a festival',s=>s.hist.some(h=>h.arts>=3),800],
+ ['thou','A proper crowd','Welcome 1,500 people',s=>s.hist.some(h=>h.sold>=1450),3000],
+ ['spot','Told you so','Book an act before they pass 50 fame, then see them get there',s=>s.flags.spot,4000],
+ ['clean','Leave no trace','Finish a festival of 500 or more with a clean site',s=>s.hist.some(h=>h.dirt<18&&h.sold>=490),2500],
+ ['land','Landowner','Own three plots outright',s=>Object.values(s.plots).filter(p=>p.own).length>=3,5000],
+ ['fivek','On the map','Welcome 5,000 people',s=>s.hist.some(h=>h.sold>=4900),12000],
+ ['star','Star power','Book a performer with 85 fame or more',s=>s.flags.star,20000],
+ ['loved','Best small wonder','Score 82 or more with 1,500 people or more',s=>s.hist.some(h=>h.sat>=82&&h.sold>=1450),15000],
+ ['fifteen','Household name','Welcome 15,000 people',s=>s.hist.some(h=>h.sold>=14700),50000],
+ ['forty','City in a field','Welcome 40,000 people',s=>s.hist.some(h=>h.sold>=39000),150000],
+ ['legend','Legendary','Welcome 100,000 people',s=>s.hist.some(h=>h.sold>=97000),500000],
+ ['top','Top of the bill','Reach number one in the festival chart',s=>s.flags.top,1000000]];
+
+// ---------- planning-year letters. money scales with K = tier scale ----------
+const TSC=[1,3,9,30,100,300,800];
+const LETTERS=[
+ {id:'poach',from:'A rival promoter',dyn:1,t:'We want your act',x:(s,l)=>{const a=s.acts.find(a=>a.id==l.a);return pick2(RIVALS.map(r=>r[0]).slice(2,8))+' has offered '+(a?a.n:'your act')+' a bigger cheque for the same weekend. They like you, but they also like money.'},o:l=>[['Top up their fee by '+money(l.v),{c1:l.v,rel:14}],['Remind them they signed a contract',{gamble:.6}],['Let them go and take the compensation',{leave:1}]]},
+ {id:'vicar',from:'Rev. Prudence Oake',t:'About the bass',x:s=>'The church windows hum when you test the sound system. Would you consider a donation to the roof fund?',o:[['Donate £{120}',{c:-120,trust:9}],['Offer free tickets',{trust:4}],['Suggest earplugs',{trust:-7,hype:3}]]},
+ {id:'badger',from:'County Wildlife Trust',t:'Badgers found on site',x:s=>'We have found an active badger sett near the hedge. The badgers were here first.',o:[['Fence it off properly, £{160}',{c:-160,trust:5,loy:['folk',5]}],['Move quietly and carry on',{trust:-8,loy:['folk',-7]}],['Make a badger your mascot, £{70}',{c:-70,hype:7,loy:['fam',4]}]]},
+ {id:'farmer',from:'Uncle Keith',t:'Cows',x:s=>'Need somewhere for the cows for a fortnight. They will leave the field a bit... fertilised.',o:[['Fine, he is family',{trust:4,flag:'mucky'}],['Pay for a field elsewhere, £{90}',{c:-90}]]},
+ {id:'paper',from:'The Weekly Trumpet',t:'Interview request',x:s=>'Our readers want to know who is behind this festival. Have you got twenty minutes?',o:[['Talk up the music',{aw:['kids',60,'metal',50],hype:5}],['Talk about family fun',{aw:['fam',110],hype:3}],['Tell them about the late nights',{aw:['rave',110],trust:-4,hype:4}]]},
+ {id:'rival',from:'Kev, of Kev\'s Birthday',t:'A friendly warning',x:s=>'Same weekend as mine again, is it? Be a shame if someone put it about that your loos are bad.',o:[['Laugh it off',{hype:-4}],['Challenge him to a tug-of-war',{hype:8,trust:2}],['Buy him a pint, £{30}',{c:-30,hype:2}]]},
+ {id:'school',from:'Mrs Adeyemi, Year 5',t:'Our recorder orchestra',x:s=>'Thirty-one children have learned one song. May they open the festival?',o:[['Of course',{trust:7,loy:['fam',5,'rave',-2]}],['Maybe next year',{trust:-2}]]},
+ {id:'viral',from:'Your phone',t:'It is going viral',x:s=>'A clip of last weekend\'s site visit, in which you fall in a ditch, has a very large number of views.',o:[['Post a remix',{hype:12,aw:['kids',150,'rave',150]}],['Pretend it is not you',{hype:4}]]},
+ {id:'insure',from:'Dullard & Finch Insurance',t:'Regarding your bouncy castle',x:s=>'Our assessor noted "general enthusiasm" on site. We recommend a safety audit.',o:[['Pay for the audit, £{200}',{c:-200,trust:6,flag:'audit'}],['File it under F for later',{trust:-3}]]},
+ {id:'wind',from:'Met Office Dave',t:'Long-range hunch',x:s=>'My knee says this summer will be wet. My knee is right about 60% of the time.',o:[['Order straw now, £{110}',{c:-110,flag:'straw'}],['Trust the sunshine',{}]]},
+ {id:'leak',from:'Bev at the print shop',t:'Your poster has leaked',x:s=>'Someone put your draft line-up online. People are arguing about it.',o:[['Lean in and tease more',{hype:10}],['Offer the forum mods free tickets',{hype:5,loy:['kids',3]}]]},
+ {id:'hedge',from:'Volunteers\' group',t:'We could do a work weekend',x:s=>'Forty of us would come and paint signs and plant things if you feed us.',o:[['Feed them, £{80}',{c:-80,flag:'pretty',loy:['folk',3]}],['We are fine, thanks',{}]]},
+ {id:'council',from:'Councillor Mike Clipboard',t:'A word in your ear',x:s=>'Residents want reassurance about traffic. A one-way system would settle nerves.',o:[['Pay for the traffic plan, £{220}',{c:-220,trust:11}],['Send a nice letter',{trust:1}],['Point out it is one field',{trust:-6}]]},
+ {id:'hen',from:'Tash, maid of honour',t:'40 of us!!',x:s=>'It is Becky\'s hen do. Can we have a group discount? We will be SO good.',o:[['Yes, and matching wristbands',{aw:['glam',70,'rave',60],hype:2}],['Full price like everyone else',{}]]},
+ {id:'critic',from:'Jonty Farrow, music critic',t:'I might attend',x:s=>'I am told your festival has "integrity". I would need a guest pass, a plus-one and a quiet place to be disappointed.',o:[['Guest list plus one',{flag:'critic'}],['He can buy a ticket',{hype:-3,loy:['kids',1]}]]},
+ {id:'strike',from:'Scaffolders\' WhatsApp',t:'Prices going up',x:s=>'Timber has doubled. Sort us a deposit now or it will be dearer in August.',o:[['Pay £{180} now',{c:-180}],['Risk it',{flag:'scaff'}]]},
+ {id:'druid',from:'Order of the Fifth Stone',t:'Your field is sacred',x:s=>'We have always gathered here at dawn. We bring our own robes. We ask only for the kettle.',o:[['Welcome them officially',{loy:['folk',7,'glam',2],hype:3}],['Point them at the footpath',{loy:['folk',-4]}]]},
+ {id:'tele',from:'Regional TV',t:'Cameras on site?',x:s=>'We would love to film a segment. Our presenter is afraid of mud but keen.',o:[['Say yes',{aw:['fam',200,'glam',130,'folk',120],hype:6}],['Yes, and pay for a proper highlights show, £{400}',{c:-400,aw:['fam',500,'glam',400,'kids',400,'metal',250],hype:11}]],min:1},
+ {id:'union',from:'Stagehands',t:'We need better boots',x:s=>'And a hot meal. It is cold rigging at 5am.',o:[['Boots and stew, £{140}',{c:-140,flag:'crewup'}],['Biscuits',{flag:'crewdown'}]],min:1},
+ {id:'touts',from:'Box office',t:'Touts are buying in bulk',x:s=>'We can see the same card buying forty tickets at a time.',o:[['Cancel them and name-check at the gate',{loy:['kids',3,'metal',3],hype:-2}],['A sale is a sale',{loy:['kids',-4,'metal',-4],hype:3}]],min:2,sale:1},
+ {id:'pylon',from:'National Grid, probably',t:'Works on the lane',x:s=>'The only road in will be dug up in July. We could work nights, for a consideration.',o:[['Pay for night works, £{350}',{c:-350,trust:5}],['Hope they finish',{flag:'road'}]],min:2}];
+const SCEN=[
+ {id:'field',n:'Empty field',d:'The classic start. One patch of grass and £4,500.',lv:'Gentle'},
+ {id:'quarry',n:'The Hollow',d:'Noise goes nowhere down here. Ravers love it, the council does not trust you.',lv:'Tricky'},
+ {id:'manor',n:'Manor Lawn',d:'Perfect grass and a wealthy crowd with very high standards.',lv:'Tricky'},
+ {id:'sandbox',n:'Money no object',d:'£2 million, a big licence and plenty of land. Just build.',lv:'Relaxed'}];
+const PERKS=[
+ ['plunger','Golden plungers','Every loo on site is noticeably nicer.','T:','compost'],
+ ['flask','Thermos army','Your crew move half as fast again.','','trestle'],
+ ['ears','Good ears','Every set sounds better.','','pallet'],
+ ['loyal','Friends for life','More of this year’s crowd come back.','','campfire'],
+ ['haggle','Haggler','Performers ask for 10% less.','','bins'],
+ ['calm','Crowd whisperer','Far less trouble at your festival.','','aid'],
+ ['brolly','Brolly bank','Rain and mud bother people half as much.','','track'],
+ ['mouth','Word of mouth','Promotion reaches a quarter more people.','','flags'],
+ ['tab','Proper pints','Bars take 20% more.','','beertent'],
+ ['green','Green fingers','Decorations cheer people up more.','','flowers'],
+ ['lanes','Fast lanes','The gate lets people in much quicker.','','gatehouse'],
+ ['vibe','Vibe machine','You earn vibe a third faster and start with more.','','festoon'],
+ ['encore','One more song','Encores happen more often and hit harder.','','main'],
+ ['thrift','Thrifty','Building and upkeep cost 15% less.','','gen'],
+ ['famous','Famous friends','Bigger names will take your calls.','','sign'],
+ ['chef','Head chef','All food on site tastes better.','','picnic'],
+ ['comfy','Comfy seats','Sitting down cheers people up.','','bench'],
+ ['spark','Pyrotechnician','Fireworks cost less vibe.','','totem']];
+const NEWS=['A rival festival has banned joy "for insurance reasons".','Village fête declares itself "not a competitor, but watching".','Survey: 9 in 10 people say they will bring a proper coat this year.','Wellington boot shares up 4%.','Scientists confirm portaloo fear is "rational".','Local man still talking about a gig in 1997.','Glitter found in reservoir. "It is quite pretty," admits water company.','Experts predict summer.','Tent pole shortage expected. Again.','Flower crown season officially begins.'];

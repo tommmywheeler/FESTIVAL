@@ -99,12 +99,12 @@ const BLURBS=['Recorded their first single in a bus shelter.','The internet foun
 // ---------- buildable things ----------
 // cat, w,d, cost, upkeep(per festival), then capability fields. tier = licence tier needed
 const BUILD={
- pallet:{n:'Pallet stage',cat:'stage',w:2,d:2,cost:350,up:40,cap:220,sound:42,pw:1,slots:3,tier:0,d2:'Six pallets, a tarp and a dream.'},
- marquee:{n:'Marquee stage',cat:'stage',w:2,d:2,cost:2200,up:300,cap:700,sound:55,pw:2,slots:4,tier:1,dry:1,d2:'Keeps the rain off and the atmosphere in.'},
- main:{n:'Main stage',cat:'stage',w:3,d:2,cost:9500,up:1400,cap:3200,sound:70,pw:5,slots:4,tier:1,d2:'A real stage with real lights.'},
- dome:{n:'Dance dome',cat:'stage',w:3,d:3,cost:26000,up:4500,cap:4500,sound:80,pw:8,slots:4,tier:2,dry:1,genre:'dance',d2:'Weatherproof. Dance acts sound better in here.'},
- arena:{n:'Arena stage',cat:'stage',w:4,d:3,cost:115000,up:24000,cap:17000,sound:84,pw:14,slots:4,tier:3,d2:'Screens, towers, a pit crew.'},
- colossus:{n:'The Colossus',cat:'stage',w:5,d:4,cost:700000,up:160000,cap:65000,sound:95,pw:40,slots:4,tier:5,d2:'Visible from three counties.'},
+ pallet:{n:'Pallet stage',cat:'stage',w:2,d:2,cost:350,up:40,cap:220,sound:42,pw:1,slots:4,tier:0,d2:'Six pallets, a tarp and a dream.'},
+ marquee:{n:'Marquee stage',cat:'stage',w:2,d:2,cost:2200,up:300,cap:700,sound:55,pw:2,slots:5,tier:1,dry:1,d2:'Keeps the rain off and the atmosphere in.'},
+ main:{n:'Main stage',cat:'stage',w:3,d:2,cost:9500,up:1400,cap:3200,sound:70,pw:5,slots:6,tier:1,d2:'A real stage with real lights.'},
+ dome:{n:'Dance dome',cat:'stage',w:3,d:3,cost:26000,up:4500,cap:4500,sound:80,pw:8,slots:7,tier:2,dry:1,genre:'dance',d2:'Weatherproof. Dance acts sound better in here.'},
+ arena:{n:'Arena stage',cat:'stage',w:4,d:3,cost:115000,up:24000,cap:17000,sound:84,pw:14,slots:8,tier:3,d2:'Screens, towers, a pit crew.'},
+ colossus:{n:'The Colossus',cat:'stage',w:5,d:4,cost:700000,up:160000,cap:65000,sound:95,pw:40,slots:10,tier:5,d2:'Visible from three counties.'},
  compost:{n:'Compost loos',cat:'loo',w:1,d:1,cost:110,up:15,cap:130,q:45,tier:0,d2:'Sawdust included. Folkies approve.'},
  portaloo:{n:'Portaloo row',cat:'loo',w:2,d:1,cost:750,up:140,cap:650,q:35,tier:0,d2:'You know exactly what these are like.'},
  loos:{n:'Loo block',cat:'loo',w:2,d:2,cost:6800,up:1200,cap:4500,q:55,tier:2,d2:'Plumbed in. With a door that locks.'},

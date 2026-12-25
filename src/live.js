@@ -48,9 +48,9 @@ class Live{
    this.A.push({i,t,n:FIRST[(i*7+t*3)%FIRST.length],vip,camp,...((u,v)=>{const[p,q]=FACE[g.r||0];return{x:g.x+u*(q?1:0)+v*p,y:g.y+u*(p?1:0)+v*q}})((rnd()-.5)*3,2+rnd()*4),px:0,py:0,s:0,mood:clamp(60+this.op[t]*1.15+(p<.75?3:p>1.25?-5:0)+(camp==3?-9:0)-(camp==1&&S.tix.camp>this.fair*.35?4:0),20,90),h:rnd()*45,w:rnd()*45,b:rnd()*40,e:75+rnd()*25,d:0,wait:0,f:null,dur:0,sat:0,fun:0,th:'',arr:660+Math.pow(rnd(),1.3)*250+rnd()*30,col:rnd(),inn:false,seen:{}})}
   for(let i=0;i<this.A.length;){const n=ri2(1,5),L=this.A[i];for(let k=0;k<n&&i<this.A.length;k++,i++){const a=this.A[i];if(a.t!=L.t)break;a.lead=L;a.gn=n;if(k){a.arr=L.arr+Math.random()*6;a.camp=L.camp&&a.camp?L.camp==3&&a.camp!=3?a.camp:a.camp:a.camp}}}
   this.A.forEach(a=>{a.px=a.x;a.py=a.y;a.lead??=a})}
- setStages(){this.sets=[];for(const f of this.R.stage){f.now=null;for(const s of slotList().filter(s=>s.o===f.o&&s.d==this.day)){const v=S.slots[s.key];if(!v)continue;let st=SLOTN[s.i][2],act;
+ setStages(){this.sets=[];for(const f of this.R.stage){f.now=null;for(const s of slotList().filter(s=>s.o===f.o&&s.d==this.day)){const v=S.slots[s.key];if(!v)continue;const tm=s.tm;let st=tm.st,act;
     if(v=='L')act={id:'L',n:'Local band',g:pick(['indie','rock','folk','pop']),f:5,t:ri(32,52),tr:'none',m:3};else act=S.acts.find(a=>a.id==v);
-    if(act.tr=='late'&&rnd()<.55)st+=ri(3,8)*5;this.sets.push({f,act,st,en:st+SLOTN[s.i][3],i:s.i,rank:s.rank,done:0})}
+    if(act.tr=='late'&&rnd()<.55)st+=Math.min(ri(3,8)*5,Math.round(tm.gap*.4/5)*5);this.sets.push({f,act,st,due:tm.st,en:Math.min(st+tm.len,tm.st+tm.gap-5),i:s.i,rank:s.rank,done:0})}
    }
   if(this.end>1385){const big=[...this.R.stage].sort((a,b)=>b.cap-a.cap)[0];if(big)this.sets.push({f:big,act:{id:'DJ',n:'After-dark DJ',g:'dance',f:8,t:58,tr:'none',m:1},st:1365,en:this.end-15,i:9,rank:.3,done:0})}
   this.sets.sort((a,b)=>a.st-b.st)}
@@ -62,7 +62,7 @@ class Live{
  start(s){const a=s.act;s.on=1;let q=a.t*.62+pk('ears')*7+s.f.d.sound*.23+clamp(this.cr.tech,0,1.2)*9+(rnd()+rnd()-1)*13;
   const want=clamp(a.f/Math.max(24,comfort())*.9,0,1);s.fair=a.id=='L'||s.rank>=want-.28;if(!s.fair)q-=a.tr=='diva'?16:7;if(this.gen<1)q-=(1-this.gen)*30;
   const w=this.weather();if(w=='storm'||w=='shower'){if(a.tr=='rain')q+=9;else if(!s.f.d.dry)q-=w=='storm'?9:3}if(s.f.d.genre==a.g)q+=8;if(a.tr=='pyro')q+=6;if(a.tr=='fading')q-=5;if(PLOTS[plotOf(s.f.o.x,s.f.o.y)].t=='hill')q+=5;q-=s.f.bleed*6;q+=(s.f.sp.s-.7)*18+(s.f.sp.star?4:0);
-  s.q=clamp(q,8,100);s.f.now=s;s.peak=0;if(s.st>SLOTN[s.i]?.[2]&&s.i<4)this.say(a.n+' finally walk'+(a.m>1?'':'s')+' on, '+(s.st-SLOTN[s.i][2])+' minutes late.','bad');else if(a.id!='L'&&a.id!='DJ')this.say(a.n+' take'+(a.m>1?'':'s')+' the '+s.f.d.n+'.')}
+  s.q=clamp(q,8,100);s.f.now=s;s.peak=0;if(s.due&&s.st>s.due)this.say(a.n+' finally walk'+(a.m>1?'':'s')+' on, '+(s.st-s.due)+' minutes late.','bad');else if(a.id!='L'&&a.id!='DJ')this.say(a.n+' take'+(a.m>1?'':'s')+' the '+s.f.d.n+'.')}
  stop(s){s.done=1;for(const a of this.A)if(a.f===s.f&&a.s==2)if(s.q>58){if(Math.random()<.75)a.hop=this.t+14;if(a.i%4==0){a.em=1;a.et=this.t}}else if(s.q<40&&a.i%3==0){a.em=0;a.et=this.t}s.f.now=null;this.cheer=s.q;if(s.pushed)return;s.pushed=1;const crowd=clamp(s.peak*this.k/Math.min(s.f.eff,Math.max(30,this.n*.55)),0,1.5);s.crowd=crowd;if(s.act.id=='L'||s.act.id=='DJ')return;
   this.actsDone.push({id:s.act.id,n:s.act.n,q:s.q,crowd:clamp(crowd),fair:s.fair,people:Math.round(s.peak*this.k)});this.say(s.act.n+': '+(s.q>84?'an all-time great set':s.q>70?'a brilliant set':s.q>55?'a solid set':s.q>40?'a bit flat':'that was painful')+(crowd<.2?', to almost nobody.':crowd>.85?', and a packed crowd.':'.'),s.q>70?'good':s.q<42?'bad':'')}
  wd(f,a){const id=f.o.id,F=this.fields.get(id)||this.field(id,this.goalsOf(f)),v=F[clamp(Math.floor(a.y),0,29)*30+clamp(Math.floor(a.x),0,29)];return v<1e8?v:Math.hypot(f.x-a.x,f.y-a.y)*1.7}
